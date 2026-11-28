@@ -353,6 +353,10 @@ class TourPage(Page, ClusterableModel):
         ], heading="Включено"),
 
         ObjectList([
+            FieldPanel("cancel_policy"),
+        ], heading="Оплата и отмена"),
+
+        ObjectList([
             FieldPanel("faq"),
         ], heading="FAQ"),
 
