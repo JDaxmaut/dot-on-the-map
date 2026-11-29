@@ -334,12 +334,33 @@
           {% if acc.image %}
           {% image acc.image fill-600x450 format-webp as ai %}
           <div class="rounded-2xl overflow-hidden shadow-zen mb-4 aspect-[4/3]">
+            {% if acc.url %}
+            <a href="{{ acc.url }}" target="_blank" rel="noopener noreferrer"
+               aria-label="Смотреть фото отеля {{ acc.name }} на Google Maps" class="block w-full h-full">
+              <img src="{{ ai.url }}" alt="{{ acc.name }}" class="w-full h-full object-cover">
+            </a>
+            {% else %}
             <img src="{{ ai.url }}" alt="{{ acc.name }}" class="w-full h-full object-cover">
+            {% endif %}
           </div>
           {% endif %}
-          <div class="font-serif text-[20px] mb-1">{{ acc.name }}</div>
+          <div class="font-serif text-[20px] mb-1">
+            {% if acc.url %}
+            <a href="{{ acc.url }}" target="_blank" rel="noopener noreferrer"
+               class="no-underline text-moss hover:text-terracotta transition-colors duration-300">{{ acc.name }}</a>
+            {% else %}
+            {{ acc.name }}
+            {% endif %}
+          </div>
           <div class="text-[12px] tracking-[0.12em] uppercase text-terracotta mb-2">{{ acc.type }}</div>
           <p class="m-0 text-[13.5px] leading-[1.65] font-light text-muted">{{ acc.description }}</p>
+          {% if acc.url %}
+          <a href="{{ acc.url }}" target="_blank" rel="noopener noreferrer"
+             class="mt-2.5 inline-flex items-center gap-1.5 no-underline text-[12px] tracking-[0.08em] uppercase text-terracotta hover:text-terracotta-dark transition-colors duration-300">
+            Фото отеля на Google Maps
+            <span aria-hidden="true">↗</span>
+          </a>
+          {% endif %}
         </div>
         {% endwith %}
       {% endfor %}

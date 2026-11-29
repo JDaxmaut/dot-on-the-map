@@ -102,8 +102,10 @@
          data-country="{{ tour.category_codes }}"
          data-title="{{ tour.title|lower }}"
          data-price="{{ tour.price_num }}"
-         data-idx="{{ forloop.counter0 }}"
-         x-show="showCard($el)">
+          data-idx="{{ forloop.counter0 }}"
+          data-pinned="{{ tour.is_pinned|yesno:'1,0' }}"
+          x-show="showCard($el)">
+
 
         <div class="overflow-hidden rounded-[20px] shadow-zen relative aspect-[4/3] bg-bamboo">
           {% if tour.hero_images %}
@@ -281,12 +283,14 @@ document.addEventListener('alpine:init', () => {
       const grid = document.getElementById('tours-grid');
       if (!grid) return;
       const items = [...grid.querySelectorAll('a[data-idx]')];
+      const pinnedFirst = (a, b) =>
+        Number(b.dataset.pinned === '1') - Number(a.dataset.pinned === '1');
       if (this.sort === 'price_asc') {
-        items.sort((a, b) => +a.dataset.price - +b.dataset.price);
+        items.sort((a, b) => pinnedFirst(a, b) || +a.dataset.price - +b.dataset.price);
       } else if (this.sort === 'price_desc') {
-        items.sort((a, b) => +b.dataset.price - +a.dataset.price);
+        items.sort((a, b) => pinnedFirst(a, b) || +b.dataset.price - +a.dataset.price);
       } else {
-        items.sort((a, b) => +a.dataset.idx - +b.dataset.idx);
+        items.sort((a, b) => pinnedFirst(a, b) || +a.dataset.idx - +b.dataset.idx);
       }
       items.forEach(el => grid.appendChild(el));
       this._update();

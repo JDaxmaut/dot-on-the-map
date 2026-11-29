@@ -195,6 +195,10 @@ class TourPage(Page, ClusterableModel):
 
     location    = models.CharField(_("Локация"), max_length=120,
                                    help_text="Например: Индонезия · Бали")
+    is_pinned   = models.BooleanField(
+        _("Закрепить в каталоге"), default=False,
+        help_text="Закреплённый тур показывается первым при любой сортировке.",
+    )
     summary     = models.TextField(_("Краткое описание"), blank=True)
     description = RichTextField(_("Подробное описание"), blank=True)
     highlights  = StreamField([("item", wt_blocks.CharBlock())],
@@ -306,6 +310,7 @@ class TourPage(Page, ClusterableModel):
             MultiFieldPanel([
                 FieldPanel("location"),
                 FieldPanel("country_tag"),
+                FieldPanel("is_pinned"),
                 FieldPanel("tags"),
                 FieldPanel("categories"),
             ], heading="Локация и теги"),
@@ -387,6 +392,10 @@ class PackageTourPage(Page, ClusterableModel):
 
     location    = models.CharField(_("Локация"), max_length=120,
                                    help_text="Например: Вьетнам · Дананг · Нячанг · Фукуок")
+    is_pinned   = models.BooleanField(
+        _("Закрепить в каталоге"), default=False,
+        help_text="Закреплённый тур показывается первым при любой сортировке.",
+    )
     summary     = models.TextField(_("Краткое описание"), blank=True)
     description = RichTextField(_("Описание"), blank=True)
 
@@ -424,6 +433,7 @@ class PackageTourPage(Page, ClusterableModel):
         MultiFieldPanel([
             FieldPanel("location"),
             FieldPanel("country_tag"),
+            FieldPanel("is_pinned"),
         ], heading="Локация и теги"),
         MultiFieldPanel([
             FieldPanel("summary"),
@@ -497,13 +507,16 @@ class CatalogPage(Page):
             tours = tours.filter(title__icontains=q)
             packages = packages.filter(title__icontains=q)
 
-        tours = sorted(list(tours) + list(packages), key=lambda t: t.title)
+        def pinned(t):
+            return not getattr(t, "is_pinned", False)
+
+        tours = sorted(list(tours) + list(packages), key=lambda t: (pinned(t), t.title))
 
         sort = request.GET.get("sort", "default")
         if sort == "price_asc":
-            tours = sorted(tours, key=lambda t: t.price_num)
+            tours = sorted(tours, key=lambda t: (pinned(t), t.price_num))
         elif sort == "price_desc":
-            tours = sorted(tours, key=lambda t: t.price_num, reverse=True)
+            tours = sorted(tours, key=lambda t: (pinned(t), -t.price_num))
 
         context["tours"] = tours
 

@@ -74,6 +74,11 @@ class AccommodationBlock(blocks.StructBlock):
     )
     description = blocks.TextBlock(label="Описание")
     image       = ImageChooserBlock(required=False, label="Фото")
+    url         = blocks.URLBlock(
+        required=False,
+        label="Ссылка на отель",
+        help_text="Например, ссылка на отель в Google Maps — по ней открываются фото и отзывы.",
+    )
 
     class Meta:
         icon     = "home"
