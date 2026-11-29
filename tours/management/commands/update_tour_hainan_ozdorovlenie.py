@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from tours.models import CatalogPage, PackageTourPage, TourGalleryImage, TourPage
 from wagtail.images import get_image_model
 
-SLUG = "hainan-ozdorovlenie"
+SLUG = "wellness-tur-na-hainan"
 TITLE = "Оздоровительный тур на Хайнань: отдых у моря и традиции китайской медицины"
 
 IMAGE_TITLES = {
@@ -215,16 +215,23 @@ class Command(BaseCommand):
                 raise CommandError(f"Изображение не найдено: {title}")
             images[key] = image
 
-        tour = TourPage.objects.filter(slug=SLUG).first()
-        if tour is None:
-            catalog = CatalogPage.objects.first()
-            if not catalog:
-                raise CommandError("CatalogPage не найдена")
-            tour = TourPage(slug=SLUG, title=TITLE)
-            catalog.add_child(instance=tour)
+        if TourPage.objects.filter(slug=SLUG).exists():
+            raise CommandError(f"Тур уже существует: /catalog/{SLUG}/")
+
+        catalog = CatalogPage.objects.first()
+        if not catalog:
+            raise CommandError("CatalogPage не найдена")
+        tour = TourPage(
+            slug=SLUG,
+            title=TITLE,
+            location="Китай · Хайнань · Санья",
+            duration="от 8 до 15 ночей",
+            group_size="по запросу",
+            price_from="от 3 500 $ на двоих",
+        )
+        catalog.add_child(instance=tour)
 
         tour.title = TITLE
-        tour.location = "Китай · Хайнань · Санья"
         tour.is_pinned = True
         tour.summary = (
             "От 8 до 15 ночей · от 3 500 $ на двоих · любые даты по запросу. "
@@ -240,13 +247,10 @@ class Command(BaseCommand):
             ("item", "Palm Beach Resort или South China Hotel"),
             ("item", "От 8 до 15 ночей, любые даты по запросу"),
         ]
-        tour.duration = "от 8 до 15 ночей"
         tour.dates_info = "Любые, по запросу"
-        tour.group_size = "по запросу"
         tour.group_size_max = 10
         tour.comfort = "Palm Beach Resort или South China Hotel"
         tour.difficulty = "Лёгкая"
-        tour.price_from = "от 3 500 $ на двоих"
         tour.country_tag = "china"
         tour.hero_images = [
             ("image", images["sanya_beach"]),
