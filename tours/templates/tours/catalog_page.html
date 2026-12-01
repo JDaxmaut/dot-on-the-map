@@ -224,7 +224,7 @@
 document.addEventListener('alpine:init', () => {
   Alpine.data('catalogFilter', () => ({
     search: '',
-    filter: 'all',
+    filter: '{{ initial_filter|default:'all'|escapejs }}',
     sort: 'default',
     stuck: false,
     showFilters: false,

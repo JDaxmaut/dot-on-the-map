@@ -41,7 +41,8 @@
 <body class="bg-rice text-moss font-sans font-light antialiased overflow-x-hidden">
 
   {# ── HEADER + MOBILE MENU — единый Alpine scope ──────────── #}
-  <div x-data="navBar({{ page.specific.hero_nav|yesno:'false,true' }})" x-init="init()">
+  <div x-data="navBar({{ page.specific.hero_nav|yesno:'false,true' }})" x-init="init()"
+       @keydown.escape.window="closeMenu()">
 
     <header class="fixed top-0 left-0 right-0 z-[100] h-[74px] flex items-center justify-between
                    px-[clamp(20px,4vw,56px)] transition-[background-color,color,box-shadow,backdrop-filter] duration-500"
@@ -49,9 +50,42 @@
               ? 'bg-rice/90 text-moss shadow-[0_1px_0_rgba(44,62,45,0.09)] backdrop-blur-md'
               : 'bg-transparent text-rice'">
 
-      <nav class="hidden lg:flex gap-8 items-center flex-1 text-[12.5px] tracking-[0.14em] uppercase">
+      <nav class="hidden lg:flex gap-6 xl:gap-8 items-center flex-1 text-[12.5px] tracking-[0.14em] uppercase">
         <a href="/" class="opacity-80 hover:opacity-100 transition-opacity no-underline">Главная</a>
         <a href="{% slugurl 'catalog' %}" class="opacity-80 hover:opacity-100 transition-opacity no-underline">Туры</a>
+        <div class="relative" @click.outside="destOpen = false">
+          <button type="button" @click="toggleDest()" :aria-expanded="destOpen"
+                  class="flex items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer
+                         opacity-80 hover:opacity-100 transition-opacity
+                         font-sans text-[12.5px] tracking-[0.14em] uppercase">
+            Направления
+            <svg class="transition-transform duration-300" :class="destOpen ? 'rotate-180' : ''"
+                 width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M1 1l3 3 3-3"/>
+            </svg>
+          </button>
+          <div x-show="destOpen"
+               x-transition:enter="transition duration-200 ease-out"
+               x-transition:enter-start="opacity-0 -translate-y-1"
+               x-transition:leave="transition duration-150 ease-in"
+               x-transition:leave-end="opacity-0 -translate-y-1"
+               class="absolute left-0 top-full mt-5 w-[230px] bg-rice text-moss
+                      border border-bamboo-line shadow-zen-lg py-2"
+               style="display:none">
+            <a href="{% slugurl 'catalog' %}" @click="destOpen = false"
+               class="block no-underline px-5 py-2.5 text-[12px] tracking-[0.12em] uppercase
+                      text-terracotta hover:bg-bamboo-line/60 transition-colors">
+              Все направления
+            </a>
+            {% for destination in destinations %}
+            <a href="{% slugurl 'catalog' %}?filter={{ destination.code }}" @click="destOpen = false"
+               class="block no-underline px-5 py-2.5 text-[12px] tracking-[0.12em] uppercase
+                      text-moss hover:text-terracotta hover:bg-bamboo-line/60 transition-colors">
+              {{ destination.name }}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
       </nav>
 
       <a href="/"
@@ -60,7 +94,7 @@
         Точка на карте
       </a>
 
-      <nav class="hidden lg:flex gap-8 items-center justify-end flex-1 text-[12.5px] tracking-[0.14em] uppercase">
+      <nav class="hidden lg:flex gap-6 xl:gap-8 items-center justify-end flex-1 text-[12.5px] tracking-[0.14em] uppercase">
         <a href="{% slugurl 'entry-rules' %}" class="opacity-80 hover:opacity-100 transition-opacity no-underline">Правила въезда</a>
         <a href="{% slugurl 'about' %}" class="opacity-80 hover:opacity-100 transition-opacity no-underline">О нас</a>
         <a href="{% slugurl 'contact' %}" class="opacity-80 hover:opacity-100 transition-opacity no-underline">Контакты</a>
@@ -90,8 +124,8 @@
         </a>
       </nav>
 
-      <button @click="open = true"
-              class="lg:hidden ml-auto p-2 bg-transparent border-0 cursor-pointer"
+      <button @click="openMenu()" :class="open ? 'pointer-events-none opacity-0' : ''"
+              class="lg:hidden ml-auto p-2 bg-transparent border-0 cursor-pointer transition-opacity"
               aria-label="Меню">
         <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d="M0 1h26M0 13h26"/>
@@ -104,21 +138,39 @@
          x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition duration-300"
          x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-[120] bg-moss text-rice flex flex-col items-center justify-center gap-7"
+         class="fixed inset-0 z-[120] bg-moss text-rice overflow-y-auto"
          style="display:none">
-      <button @click="open = false"
-              class="absolute top-6 right-6 bg-transparent border-0 text-rice p-2 cursor-pointer"
-              aria-label="Закрыть">
-        <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
-          <path d="M4 4l16 16M20 4L4 20"/>
-        </svg>
-      </button>
-      <a @click="open=false" href="/" class="font-serif text-[32px] text-rice no-underline">Главная</a>
-      <a @click="open=false" href="{% slugurl 'catalog' %}" class="font-serif text-[32px] text-terracotta no-underline">Туры</a>
-      <a @click="open=false" href="{% slugurl 'entry-rules' %}" class="font-serif text-[32px] text-rice no-underline">Правила въезда</a>
-      <a @click="open=false" href="{% slugurl 'about' %}" class="font-serif text-[32px] text-rice no-underline">О нас</a>
-      <a @click="open=false" href="{% slugurl 'contact' %}" class="font-serif text-[32px] text-rice no-underline">Контакты</a>
-      <a @click="open=false" href="/search/" class="font-serif text-[32px] text-rice/60 no-underline">Поиск</a>
+      <div class="min-h-full flex flex-col items-center justify-center gap-7 px-6 py-24"
+           @click.self="closeMenu()">
+        <button @click.stop="closeMenu()"
+                class="fixed top-6 right-6 z-10 bg-transparent border-0 text-rice p-2 cursor-pointer"
+                aria-label="Закрыть">
+          <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
+            <path d="M4 4l16 16M20 4L4 20"/>
+          </svg>
+        </button>
+        <a @click="closeMenu()" href="/" class="font-serif text-[32px] text-rice no-underline">Главная</a>
+        <a @click="closeMenu()" href="{% slugurl 'catalog' %}" class="font-serif text-[32px] text-terracotta no-underline">Туры</a>
+        <div class="flex flex-col items-center gap-3">
+          <span class="font-serif text-[32px] text-terracotta">Направления</span>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-2 justify-items-center">
+            <a href="{% slugurl 'catalog' %}" @click="closeMenu()"
+               class="font-sans text-[13px] uppercase tracking-[0.12em] text-terracotta no-underline">Все направления</a>
+            {% for destination in destinations %}
+            <a href="{% slugurl 'catalog' %}?filter={{ destination.code }}"
+               @click="closeMenu()"
+               class="font-sans text-[13px] uppercase tracking-[0.12em] text-rice/70 hover:text-terracotta no-underline">
+              {{ destination.name }}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        <a @click="closeMenu()" href="{% slugurl 'entry-rules' %}" class="font-serif text-[32px] text-rice no-underline">Правила въезда</a>
+
+        <a @click="closeMenu()" href="{% slugurl 'about' %}" class="font-serif text-[32px] text-rice no-underline">О нас</a>
+        <a @click="closeMenu()" href="{% slugurl 'contact' %}" class="font-serif text-[32px] text-rice no-underline">Контакты</a>
+        <a @click="closeMenu()" href="/search/" class="font-serif text-[32px] text-rice/60 no-underline">Поиск</a>
+      </div>
     </div>
 
   </div>
@@ -271,6 +323,28 @@
       Alpine.data('navBar', (startScrolled = false) => ({
         scrolled: startScrolled,
         open: false,
+        closing: false,
+        destLock: false,
+        destOpen: false,
+        lock() {
+          this.closing = true;
+          setTimeout(() => { this.closing = false; }, 700);
+        },
+        openMenu() {
+          if (this.closing) return;
+          this.open = true;
+        },
+        toggleDest() {
+          if (this.closing || this.destLock) return;
+          this.destOpen = !this.destOpen;
+          this.destLock = true;
+          setTimeout(() => { this.destLock = false; }, 700);
+        },
+        closeMenu() {
+          this.open = false;
+          this.destOpen = false;
+          this.lock();
+        },
         init() {
           if (startScrolled) return;
           const sentinel = document.createElement('div');

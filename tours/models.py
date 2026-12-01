@@ -524,6 +524,7 @@ class CatalogPage(Page):
         choices_map = {c[0]: c[1] for c in TourPage._meta.get_field("country_tag").choices}
         cat_names = {c.code: c.name for c in TourCategory.objects.all()}
         choices_map.update(cat_names)
+        context["initial_filter"] = tag if tag in choices_map else "all"
         live_tags = (
             TourPage.objects.live().child_of(self)
             .exclude(country_tag="")
